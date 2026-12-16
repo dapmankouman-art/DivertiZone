@@ -1,0 +1,120 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="DivertiZone : jeux, humour, devinettes et divertissement africain.">
+<title>DivertiZone - Le plaisir de se divertir</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#101321;color:white}
+header{background:#191e32;padding:20px;text-align:center}
+.logo{font-size:30px;font-weight:bold;color:#ffd43b}
+header p{color:#bbb}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:18px;padding:14px;background:#252b42}
+nav a{color:white;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:55px 20px;background:linear-gradient(135deg,#263b76,#7928ca)}
+.hero h1{font-size:36px}
+.hero p{font-size:17px}
+.btn{background:#ffd43b;color:#171717;padding:13px 20px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+.container{padding:25px;max-width:1000px;margin:auto}
+h2{color:#ffd43b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:15px}
+.card{background:#20263b;border-radius:12px;padding:22px;text-align:center}
+.card a{color:white;text-decoration:none}
+.card span{font-size:35px}
+.card h3{margin-bottom:5px}
+.quiz{background:#20263b;padding:20px;border-radius:12px;margin-top:20px}
+.quiz button{margin:5px;padding:12px;border:0;border-radius:7px;cursor:pointer}
+#result{color:#ffd43b;font-weight:bold}
+footer{text-align:center;padding:25px;background:#191e32;color:#aaa}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">DivertiZone</div>
+<p>Le plaisir de se divertir !</p>
+</header>
+
+<nav>
+<a href="#accueil">Accueil</a>
+<a href="#categories">Catégories</a>
+<a href="#quiz">Jeux</a>
+<a href="#apropos">À propos</a>
+</nav>
+
+<section class="hero" id="accueil">
+<h1>Bienvenue sur DivertiZone !</h1>
+<p>Joue, ris, réfléchis et découvre un monde de divertissement.</p>
+<a href="#categories"><button class="btn">Découvrir</button></a>
+</section>
+
+<main class="container">
+<section id="categories">
+<h2>Nos catégories</h2>
+<div class="grid">
+<div class="card"><span>🎮</span><h3>Jeux</h3><p>Teste tes connaissances.</p></div>
+<div class="card"><span>😂</span><h3>Humour</h3><p>Place aux fous rires.</p></div>
+<div class="card"><span>🧠</span><h3>Devinettes</h3><p>Fais travailler ton cerveau.</p></div>
+<div class="card"><span>🎵</span><h3>Musique</h3><p>Découvre la musique africaine.</p></div>
+</div>
+</section>
+
+<section id="quiz" class="quiz">
+<h2>Mini quiz du jour</h2>
+<p id="question">Quelle est la capitale de la Côte d'Ivoire ?</p>
+<div id="answers">
+<button onclick="check('Abidjan')">Abidjan</button>
+<button onclick="check('Yamoussoukro')">Yamoussoukro</button>
+<button onclick="check('Bouaké')">Bouaké</button>
+</div>
+<p id="result"></p>
+<button class="btn" onclick="nextQuestion()">Question suivante</button>
+</section>
+
+<section id="apropos">
+<h2>À propos de nous</h2>
+<p>DivertiZone est un espace de jeux, de culture, d'humour et de divertissement pour tous.</p>
+</section>
+</main>
+
+<footer>
+<p>© 2026 DivertiZone - Tous droits réservés.</p>
+</footer>
+
+<script>
+const questions=[
+{q:"Quelle est la capitale de la Côte d'Ivoire ?",a:["Abidjan","Yamoussoukro","Bouaké"],c:1},
+{q:"Combien font 7 × 8 ?",a:["54","56","64"],c:1},
+{q:"Quel animal est surnommé le roi de la savane ?",a:["Lion","Éléphant","Girafe"],c:0},
+{q:"Quelle planète est surnommée la planète rouge ?",a:["Vénus","Mars","Jupiter"],c:1}
+];
+let index=0;
+let score=0;
+let answered=false;
+function showQuestion(){
+let q=questions[index];
+document.getElementById("question").textContent=q.q;
+document.getElementById("answers").innerHTML=q.a.map((a,i)=>`<button onclick="check(${i})">${a}</button>`).join("");
+document.getElementById("result").textContent="";
+answered=false;
+}
+function check(i){
+if(answered)return;
+answered=true;
+if(i===questions[index].c){
+score++;
+document.getElementById("result").textContent="Bonne réponse ! Score : "+score;
+}else{
+document.getElementById("result").textContent="Mauvaise réponse. Score : "+score;
+}
+}
+function nextQuestion(){
+index=(index+1)%questions.length;
+showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
