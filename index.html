@@ -387,6 +387,12 @@ card.classList.toggle("hidden",
 showQuestion();
 showLeaderboard();
 </script>
+const SUPABASE_URL = "https://jcgpbcyjamciegmuawni.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_RQMOKRyBP0gdB4ZpHKd7Rg_3dLHaBl_";
 
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 </body>
 </html>
