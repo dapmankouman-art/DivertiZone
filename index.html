@@ -451,41 +451,116 @@ showQuestion();
 
 // 11. DEVINETTES
 
+
 const riddles=[
-{q:"Qu'est-ce qui a des dents mais ne mange jamais ?",a:"Un peigne."},
-{q:"Qu'est-ce qui monte mais ne descend jamais ?",a:"L'âge."},
-{q:"Je suis plein de trous mais je retiens l'eau. Qui suis-je ?",a:"Une éponge."},
-{q:"Qu'est-ce qui possède un cou mais pas de tête ?",a:"Une bouteille."},
-{q:"Plus je sèche, plus je deviens mouillée. Qui suis-je ?",a:"Une serviette."}
+{q:"Qu'est-ce qui a des dents mais ne mange jamais ?",a:["un peigne","peigne"]},
+{q:"Qu'est-ce qui monte mais ne descend jamais ?",a:["l'âge","age","mon âge","mon age"]},
+{q:"Je suis plein de trous mais je retiens l'eau. Qui suis-je ?",a:["une éponge","eponge","éponge","eponge"]},
+{q:"Qu'est-ce qui possède un cou mais pas de tête ?",a:["une bouteille","bouteille"]},
+{q:"Plus je sèche, plus je deviens mouillée. Qui suis-je ?",a:["une serviette","serviette"]}
 ];
 
 const riddleContainer=document.getElementById("riddles");
 
-riddles.forEach((r,i)=>{
+let riddleIndex=0;
+let riddleScore=0;
+let riddleAnswered=false;
 
-const div=document.createElement("div");
-div.className="riddle";
+riddleContainer.innerHTML=`
+  <p id="riddleProgress"></p>
+  <h3 id="riddleQuestion" style="margin:20px 0;line-height:1.6"></h3>
+  <input id="riddleInput" placeholder="Écris ta réponse ici..." maxlength="100">
+  <button class="btn" id="checkRiddle">Vérifier</button>
+  <p id="riddleFeedback" style="margin-top:15px;font-weight:bold"></p>
+  <p id="riddleScore" style="margin-top:15px">Bonnes réponses : 0</p>
+  <button class="btn" id="nextRiddle" style="display:none">Devinette suivante</button>
+`;
 
-const title=document.createElement("h3");
-title.textContent=(i+1)+". "+r.q;
+function showRiddle(){
+  riddleAnswered=false;
 
-const button=document.createElement("button");
-button.className="btn";
-button.textContent="Voir la réponse";
+  document.getElementById("riddleProgress").textContent=
+    "Devinette "+(riddleIndex+1)+" / "+riddles.length;
 
-const answer=document.createElement("p");
-answer.className="answer-text";
-answer.textContent="Réponse : "+r.a;
+  document.getElementById("riddleQuestion").textContent=
+    riddles[riddleIndex].q;
 
-button.onclick=()=>{
-answer.style.display=answer.style.display==="block"?"none":"block";
-button.textContent=answer.style.display==="block"?"Cacher":"Voir la réponse";
-};
+  document.getElementById("riddleInput").value="";
+  document.getElementById("riddleInput").disabled=false;
+  document.getElementById("riddleFeedback").textContent="";
+  document.getElementById("checkRiddle").disabled=false;
+  document.getElementById("nextRiddle").style.display="none";
+}
 
-div.append(title,button,answer);
-riddleContainer.appendChild(div);
+function checkRiddle(){
+  if(riddleAnswered)return;
 
-});
+  const input=document.getElementById("riddleInput");
+  const answer=input.value.trim().toLowerCase();
+
+  if(!answer){
+    document.getElementById("riddleFeedback").textContent=
+      "Écris d'abord ta réponse !";
+    return;
+  }
+
+  riddleAnswered=true;
+
+  const correct=riddles[riddleIndex].a;
+
+  const normalize=text=>text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .replace(/[.,!?']/g,"")
+    .trim();
+
+  if(correct.some(a=>normalize(a)===normalize(answer))){
+    riddleScore++;
+    document.getElementById("riddleFeedback").textContent=
+      "Bravo ! Bonne réponse !";
+    document.getElementById("riddleFeedback").style.color="#a9e7ad";
+  }else{
+    document.getElementById("riddleFeedback").textContent=
+      "Pas tout à fait ! Réponse : "+correct[0]+".";
+    document.getElementById("riddleFeedback").style.color="#ffd43b";
+  }
+
+  document.getElementById("riddleScore").textContent=
+    "Bonnes réponses : "+riddleScore+" / "+riddles.length;
+
+  input.disabled=true;
+  document.getElementById("checkRiddle").disabled=true;
+
+  const next=document.getElementById("nextRiddle");
+  next.textContent=
+    riddleIndex===riddles.length-1?"Voir mon résultat":"Devinette suivante";
+  next.style.display="inline-block";
+}
+
+function nextRiddle(){
+  if(!riddleAnswered)return;
+
+  if(riddleIndex<riddles.length-1){
+    riddleIndex++;
+    showRiddle();
+  }else{
+    document.getElementById("riddleQuestion").textContent=
+      "Partie terminée !";
+    document.getElementById("riddleProgress").textContent=
+      "Résultat final";
+    document.getElementById("riddleFeedback").textContent=
+      "Tu as trouvé "+riddleScore+" réponse(s) sur "+riddles.length+" !";
+    document.getElementById("riddleInput").style.display="none";
+    document.getElementById("checkRiddle").style.display="none";
+    document.getElementById("nextRiddle").style.display="none";
+  }
+}
+
+document.getElementById("checkRiddle").onclick=checkRiddle;
+document.getElementById("nextRiddle").onclick=nextRiddle;
+
+showRiddle();
+  
 
 // 12. RECHERCHE
 
