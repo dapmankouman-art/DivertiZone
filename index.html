@@ -143,38 +143,181 @@ footer strong{color:#ffd43b}
 <div class="box" id="riddles"></div>
 </section>
 
+// 11B. ESPACE HUMOUR
 
-<section id="humour" style="margin-top:45px">
-<h2 class="title">😂 Espace humour</h2>
-<div class="box">
-  <p id="humourProgress">Question 1 / 5</p>
-  <h3 id="humourQuestion" style="margin-top:20px"></h3>
-  <div id="humourAnswers"></div>
-  <p id="humourFeedback"></p>
-  <p id="humourScore">Bonnes réponses : 0</p>
-  <button class="btn" id="humourNext" style="display:none">
-    Question suivante
-  </button>
-</div>
-</section>
+const humourQuestions=[
+{q:"Pourquoi le téléphone va-t-il à l'école ?",a:["Pour avoir plus de contacts","Pour dormir","Pour manger"],c:0},
+{q:"Pourquoi les livres de maths sont-ils tristes ?",a:["Ils sont mouillés","Ils ont trop de problèmes","Ils sont trop lourds"],c:1},
+{q:"Pourquoi le réveil est-il stressé ?",a:["Il a toujours des heures à respecter","Il a faim","Il veut voyager"],c:0},
+{q:"Pourquoi le cahier est-il heureux ?",a:["Il est riche","Il a de belles histoires à raconter","Il est en vacances"],c:1},
+{q:"Que dit un ordinateur quand il a froid ?",a:["J'ai un bug","J'ai faim","Je suis fatigué"],c:0}
+];
 
-  
-<section id="musique" style="margin-top:45px">
-<h2 class="title">🎵 Musique africaine</h2>
-<div class="box">
-<h3>🇨🇮 Coupé-décalé</h3>
-<p>Un mouvement musical ivoirien connu pour son ambiance festive.</p>
-<hr style="margin:18px 0;border-color:#39445f">
-<h3>🇨🇮 Zouglou</h3>
-<p>Un genre musical ivoirien qui raconte la société et la vie quotidienne.</p>
-<hr style="margin:18px 0;border-color:#39445f">
-<h3>🇳🇬 Afrobeats</h3>
-<p>Un courant musical populaire notamment au Nigeria.</p>
-<hr style="margin:18px 0;border-color:#39445f">
-<h3>🇨🇩 Rumba congolaise</h3>
-<p>Un style musical emblématique de la musique congolaise.</p>
-</div>
-</section>
+let humourIndex=0;
+let humourPoints=0;
+let humourDone=false;
+
+function showHumour(){
+  const q=humourQuestions[humourIndex];
+  humourDone=false;
+
+  document.getElementById("humourProgress").textContent=
+    "Question "+(humourIndex+1)+" / "+humourQuestions.length;
+  document.getElementById("humourQuestion").textContent=q.q;
+  document.getElementById("humourFeedback").textContent="";
+  document.getElementById("humourScore").textContent=
+    "Bonnes réponses : "+humourPoints;
+  document.getElementById("humourNext").style.display="none";
+
+  const area=document.getElementById("humourAnswers");
+  area.innerHTML="";
+
+  q.a.forEach((answer,i)=>{
+    const b=document.createElement("button");
+    b.className="answer";
+    b.textContent=answer;
+    b.onclick=()=>checkHumour(i);
+    area.appendChild(b);
+  });
+}
+
+function checkHumour(choice){
+  if(humourDone)return;
+  humourDone=true;
+
+  const q=humourQuestions[humourIndex];
+  const buttons=document.querySelectorAll("#humourAnswers .answer");
+
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.c)b.style.background="#236b45";
+    else if(i===choice)b.style.background="#9a3434";
+  });
+
+  const feedback=document.getElementById("humourFeedback");
+
+  if(choice===q.c){
+    humourPoints++;
+    feedback.textContent="Bravo ! Tu as trouvé la bonne réponse !";
+  }else{
+    feedback.textContent="Raté ! La bonne réponse était : "+q.a[q.c];
+  }
+
+  document.getElementById("humourScore").textContent=
+    "Bonnes réponses : "+humourPoints;
+
+  const next=document.getElementById("humourNext");
+  next.textContent=humourIndex===humourQuestions.length-1?
+    "Voir mon résultat":"Question suivante";
+  next.style.display="inline-block";
+}
+
+document.getElementById("humourNext").onclick=()=>{
+  if(!humourDone)return;
+
+  if(humourIndex<humourQuestions.length-1){
+    humourIndex++;
+    showHumour();
+  }else{
+    document.getElementById("humourQuestion").textContent="Partie terminée !";
+    document.getElementById("humourProgress").textContent="Résultat final";
+    document.getElementById("humourAnswers").innerHTML="";
+    document.getElementById("humourFeedback").textContent=
+      "Ton résultat : "+humourPoints+" / "+humourQuestions.length;
+    document.getElementById("humourNext").style.display="none";
+  }
+};
+
+showHumour();
+
+
+// 11C. QUIZ MUSIQUE AFRICAINE
+
+const musicQuestions=[
+{q:"Quel genre musical est fortement associé à la Côte d'Ivoire ?",a:["Zouglou","Flamenco","Tango"],c:0},
+{q:"Dans quel pays le coupé-décalé est-il apparu ?",a:["Nigeria","Côte d'Ivoire","Sénégal"],c:1},
+{q:"La rumba congolaise est notamment associée à quel pays ?",a:["République démocratique du Congo","Maroc","Ghana"],c:0},
+{q:"Quel instrument possède généralement des touches noires et blanches ?",a:["La guitare","Le piano","Le djembé"],c:1},
+{q:"L'Afrobeats est particulièrement populaire dans quel pays ?",a:["Nigeria","Tunisie","Angola"],c:0}
+];
+
+let musicIndex=0;
+let musicPoints=0;
+let musicDone=false;
+
+function showMusic(){
+  const q=musicQuestions[musicIndex];
+  musicDone=false;
+
+  document.getElementById("musicProgress").textContent=
+    "Question "+(musicIndex+1)+" / "+musicQuestions.length;
+  document.getElementById("musicQuestion").textContent=q.q;
+  document.getElementById("musicFeedback").textContent="";
+  document.getElementById("musicScore").textContent=
+    "Bonnes réponses : "+musicPoints;
+  document.getElementById("musicNext").style.display="none";
+
+  const area=document.getElementById("musicAnswers");
+  area.innerHTML="";
+
+  q.a.forEach((answer,i)=>{
+    const b=document.createElement("button");
+    b.className="answer";
+    b.textContent=answer;
+    b.onclick=()=>checkMusic(i);
+    area.appendChild(b);
+  });
+}
+
+function checkMusic(choice){
+  if(musicDone)return;
+  musicDone=true;
+
+  const q=musicQuestions[musicIndex];
+  const buttons=document.querySelectorAll("#musicAnswers .answer");
+
+  buttons.forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.c)b.style.background="#236b45";
+    else if(i===choice)b.style.background="#9a3434";
+  });
+
+  const feedback=document.getElementById("musicFeedback");
+
+  if(choice===q.c){
+    musicPoints++;
+    feedback.textContent="Excellent ! Bonne réponse !";
+  }else{
+    feedback.textContent="Pas tout à fait ! Bonne réponse : "+q.a[q.c];
+  }
+
+  document.getElementById("musicScore").textContent=
+    "Bonnes réponses : "+musicPoints;
+
+  const next=document.getElementById("musicNext");
+  next.textContent=musicIndex===musicQuestions.length-1?
+    "Voir mon résultat":"Question suivante";
+  next.style.display="inline-block";
+}
+
+document.getElementById("musicNext").onclick=()=>{
+  if(!musicDone)return;
+
+  if(musicIndex<musicQuestions.length-1){
+    musicIndex++;
+    showMusic();
+  }else{
+    document.getElementById("musicQuestion").textContent="Quiz terminé !";
+    document.getElementById("musicProgress").textContent="Résultat final";
+    document.getElementById("musicAnswers").innerHTML="";
+    document.getElementById("musicFeedback").textContent=
+      "Ton résultat : "+musicPoints+" / "+musicQuestions.length;
+    document.getElementById("musicNext").style.display="none";
+  }
+};
+
+showMusic();
+    
 
 <section style="margin-top:45px">
 <h2 class="title">À propos</h2>
