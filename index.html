@@ -106,8 +106,16 @@ footer strong{color:#ffd43b}
 </section>
 
 <section id="devinettes" style="margin-top:45px">
-<h2 class="title">🧠 Devinettes</h2>
-<div class="box" id="riddles"></div>
+<h2 class="title">🧠 Devinettes – À toi de répondre !</h2>
+<div class="box">
+<p class="quiz-progress" id="riddleProgress">Devinette 1 / 5</p>
+<h3 class="quiz-question" id="riddleQuestion">Chargement...</h3>
+<input id="riddleInput" type="text" maxlength="80" placeholder="Écris ta réponse ici">
+<button class="btn" id="riddleCheck">Vérifier ma réponse</button>
+<p class="quiz-feedback" id="riddleFeedback" aria-live="polite"></p>
+<p class="quiz-score" id="riddleScore">Bonnes réponses : 0 / 5</p>
+<button class="btn quiz-next" id="riddleNext" style="display:none">Devinette suivante</button>
+</div>
 </section>
 
 <section id="humour" style="margin-top:45px">
@@ -307,32 +315,70 @@ document.getElementById("score").textContent="Score : 0";
 showQuestion();
 }
 
-// 11. DEVINETTES
+// 11. DEVINETTES INTERACTIVES
 const riddles=[
-{q:"Qu'est-ce qui a des dents mais ne mange jamais ?",a:"Un peigne."},
-{q:"Qu'est-ce qui monte mais ne descend jamais ?",a:"L'âge."},
-{q:"Je suis plein de trous mais je retiens l'eau. Qui suis-je ?",a:"Une éponge."},
-{q:"Qu'est-ce qui possède un cou mais pas de tête ?",a:"Une bouteille."},
-{q:"Plus je sèche, plus je deviens mouillée. Qui suis-je ?",a:"Une serviette."}
+{q:"Qu'est-ce qui a des dents mais ne mange jamais ?",a:["un peigne","peigne"]},
+{q:"Qu'est-ce qui monte mais ne descend jamais ?",a:["l age","age"]},
+{q:"Je suis plein de trous mais je retiens l'eau. Qui suis-je ?",a:["une eponge","eponge"]},
+{q:"Qu'est-ce qui possède un cou mais pas de tête ?",a:["une bouteille","bouteille"]},
+{q:"Plus je sèche, plus je deviens mouillée. Qui suis-je ?",a:["une serviette","serviette"]}
 ];
-const riddleContainer=document.getElementById("riddles");
-riddles.forEach((r,i)=>{
-const div=document.createElement("div");
-div.className="riddle";
-const title=document.createElement("h3");
-title.textContent=(i+1)+". "+r.q;
-const button=document.createElement("button");
-button.className="btn";
-button.textContent="Voir la réponse";
-const answer=document.createElement("p");
-answer.className="answer-text";
-answer.textContent="Réponse : "+r.a;
-button.onclick=()=>{
-answer.style.display=answer.style.display==="block"?"none":"block";
-button.textContent=answer.style.display==="block"?"Cacher":"Voir la réponse";
-};
-div.append(title,button,answer);
-riddleContainer.appendChild(div);
+let riddleIndex=0, riddleScore=0, riddleAnswered=false;
+
+function normalizeAnswer(value){
+return value.toLowerCase()
+.normalize("NFD")
+.replace(/[\\u0300-\\u036f]/g,"")
+.replace(/[^a-z0-9 ]/g," ")
+.replace(/\\s+/g," ")
+.trim();
+}
+
+function showRiddle(){
+const r=riddles[riddleIndex];
+document.getElementById("riddleProgress").textContent="Devinette "+(riddleIndex+1)+" / "+riddles.length;
+document.getElementById("riddleQuestion").textContent=r.q;
+document.getElementById("riddleInput").value="";
+document.getElementById("riddleInput").disabled=false;
+document.getElementById("riddleFeedback").textContent="";
+document.getElementById("riddleScore").textContent="Bonnes réponses : "+riddleScore+" / "+riddles.length;
+document.getElementById("riddleCheck").disabled=false;
+document.getElementById("riddleNext").style.display="none";
+document.getElementById("riddleNext").textContent=riddleIndex===riddles.length-1?"Recommencer":"Devinette suivante";
+riddleAnswered=false;
+}
+
+function checkRiddle(){
+if(riddleAnswered)return;
+const input=document.getElementById("riddleInput");
+const response=normalizeAnswer(input.value);
+if(!response){
+document.getElementById("riddleFeedback").textContent="Écris d'abord ta réponse.";
+return;
+}
+riddleAnswered=true;
+const accepted=riddles[riddleIndex].a.map(normalizeAnswer);
+if(accepted.includes(response)){
+riddleScore++;
+document.getElementById("riddleFeedback").textContent="Bravo ! C'est la bonne réponse.";
+}else{
+document.getElementById("riddleFeedback").textContent="Ce n'est pas la bonne réponse. La réponse attendue était : "+riddles[riddleIndex].a[0]+".";
+}
+document.getElementById("riddleScore").textContent="Bonnes réponses : "+riddleScore+" / "+riddles.length;
+input.disabled=true;
+document.getElementById("riddleCheck").disabled=true;
+document.getElementById("riddleNext").style.display="inline-block";
+}
+
+document.getElementById("riddleCheck").addEventListener("click",checkRiddle);
+document.getElementById("riddleInput").addEventListener("keydown",event=>{
+if(event.key==="Enter")checkRiddle();
+});
+document.getElementById("riddleNext").addEventListener("click",()=>{
+if(!riddleAnswered)return;
+if(riddleIndex<riddles.length-1){riddleIndex++;}
+else{riddleIndex=0;riddleScore=0;}
+showRiddle();
 });
 
 // 12. QUIZ HUMOUR
@@ -420,39 +466,4 @@ const q=musicQuestions[musicIndex];
 document.querySelectorAll("#musicAnswers .answer").forEach((button,i)=>{
 button.disabled=true;
 if(i===q.c)button.style.background="#236b45";
-else if(i===choice)button.style.background="#9a3434";
-});
-if(choice===q.c){
-musicScore++;
-document.getElementById("musicFeedback").textContent="Bonne réponse ! 🎵";
-}else{
-document.getElementById("musicFeedback").textContent="La bonne réponse était : "+q.a[q.c];
-}
-document.getElementById("musicScore").textContent="Score : "+musicScore+" / "+musicQuestions.length;
-document.getElementById("musicNext").textContent=musicIndex===musicQuestions.length-1?"Recommencer le quiz":"Question suivante";
-document.getElementById("musicNext").style.display="inline-block";
-}
-document.getElementById("musicNext").addEventListener("click",()=>{
-if(!musicAnswered)return;
-if(musicIndex<musicQuestions.length-1){musicIndex++;}
-else{musicIndex=0;musicScore=0;}
-showMusic();
-});
-
-// 14. RECHERCHE
-function searchCards(){
-const value=document.getElementById("search").value.toLowerCase();
-document.querySelectorAll(".searchable").forEach(card=>{
-card.classList.toggle("hidden",!card.textContent.toLowerCase().includes(value));
-});
-}
-
-// 15. DÉMARRAGE
-showQuestion();
-showLeaderboard();
-showHumour();
-showMusic();
-</script>
-</body>
-  </html>
-  
+else if(i===choice)button.sty
