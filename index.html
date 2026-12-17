@@ -158,7 +158,10 @@ footer strong{color:#ffd43b}
 // 1. CONNEXION SUPABASE
 const SUPABASE_URL = "https://jcgpbcyjamciegmuawni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_RQMOKRyBP0gdB4ZpHKd7Rg_3dLHaBl_";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// La partie quiz reste utilisable même si la bibliothèque Supabase ne charge pas.
+const db = (window.supabase && typeof window.supabase.createClient === "function")
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 // 2. QUESTIONS DU QUIZ PRINCIPAL
 const questions=[
@@ -255,6 +258,10 @@ document.getElementById("gameEnd").style.display="block";
 
 // 8. ENREGISTRER LE SCORE PRINCIPAL
 async function saveScore(){
+if(!db){
+alert("Le service de classement n'est pas disponible pour le moment. Le quiz fonctionne, mais le score ne peut pas être enregistré.");
+return;
+}
 if(saving)return;
 const name=document.getElementById("playerName").value.trim();
 if(!name){alert("Entre ton pseudo.");return;}
@@ -285,6 +292,11 @@ async function showLeaderboard(){
 const list=document.getElementById("leaderboard");
 const status=document.getElementById("rankingStatus");
 list.innerHTML="";
+if(!db){
+list.innerHTML="<li>Classement temporairement indisponible.</li>";
+status.textContent="La connexion au service de classement n'a pas chargé. Les quiz restent disponibles.";
+return;
+}
 status.textContent="Chargement du classement...";
 try{
 const {data,error}=await db.from("scores").select("player_name, score").order("score",{ascending:false}).limit(10);
@@ -328,9 +340,9 @@ let riddleIndex=0, riddleScore=0, riddleAnswered=false;
 function normalizeAnswer(value){
 return value.toLowerCase()
 .normalize("NFD")
-.replace(/[\\u0300-\\u036f]/g,"")
+.replace(/[\u0300-\u036f]/g,"")
 .replace(/[^a-z0-9 ]/g," ")
-.replace(/\\s+/g," ")
+.replace(/\s+/g," ")
 .trim();
 }
 
@@ -450,20 +462,4 @@ document.getElementById("musicFeedback").textContent="";
 document.getElementById("musicScore").textContent="Score : "+musicScore+" / "+musicQuestions.length;
 document.getElementById("musicNext").style.display="none";
 document.getElementById("musicAnswers").innerHTML="";
-musicAnswered=false;
-q.a.forEach((answer,i)=>{
-const button=document.createElement("button");
-button.className="answer";
-button.textContent=answer;
-button.onclick=()=>checkMusic(i);
-document.getElementById("musicAnswers").appendChild(button);
-});
-}
-function checkMusic(choice){
-if(musicAnswered)return;
-musicAnswered=true;
-const q=musicQuestions[musicIndex];
-document.querySelectorAll("#musicAnswers .answer").forEach((button,i)=>{
-button.disabled=true;
-if(i===q.c)button.style.background="#236b45";
-else if(i===choice)button.sty
+musicAnswered=fals
